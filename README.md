@@ -113,7 +113,7 @@
 
 ---
 ### 🔗 项目链接 & 社区支持
-![微信公众号二维码](docs/心飞为你飞.jpg)
+![微信公众号二维码](wechat-qr.jpg)
 
 🚀 项目地址：[https://gitee.com/itxinfei/yikekong](https://gitee.com/itxinfei/yikekong)
 
