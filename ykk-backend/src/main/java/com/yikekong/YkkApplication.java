@@ -9,7 +9,7 @@ import org.springframework.scheduling.annotation.EnableAsync;
 import org.springframework.scheduling.annotation.EnableScheduling;
 
 /**
- * 亿可控
+ * 心飞物控
  */
 @SpringBootApplication
 @EnableDiscoveryClient

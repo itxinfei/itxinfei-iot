@@ -1,6 +1,6 @@
 <div align="center">
 
-# 💡 亿可控
+# 💡 心飞物控
 **物联网设备监控中台**
 *实时监测设备运行状态，提供预警能力，不涉及业务功能*
 
@@ -17,7 +17,6 @@
 ---
 
 ## 🌐 演示地址
-[https://www-ykk-java.itheima.net/#/login?redirect=%2Fdashboard](https://www-ykk-java.itheima.net/#/login?redirect=%2Fdashboard)
 
 ---
 
