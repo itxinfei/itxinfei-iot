@@ -1,5 +1,5 @@
 import com.fasterxml.jackson.core.JsonProcessingException;
-import com.itxinfei.iot.YkkApplication;
+import com.itxinfei.iot.ItxinfeiIotApplication;
 import com.itxinfei.iot.dto.TrendPoint;
 import com.itxinfei.iot.dto.TrendPoint2;
 import com.itxinfei.iot.service.ReportService;
@@ -12,7 +12,7 @@ import org.springframework.test.context.junit4.SpringRunner;
 
 import java.util.List;
 
-@SpringBootTest(classes = YkkApplication.class)
+@SpringBootTest(classes = ItxinfeiIotApplication.class)
 @RunWith(SpringRunner.class)
 public class TestReport {
 

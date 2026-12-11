@@ -1,4 +1,4 @@
-import com.itxinfei.iot.YkkApplication;
+import com.itxinfei.iot.ItxinfeiIotApplication;
 import com.itxinfei.iot.emq.EmqClient;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -6,7 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.junit4.SpringRunner;
 
-@SpringBootTest(classes = YkkApplication.class)
+@SpringBootTest(classes = ItxinfeiIotApplication.class)
 @RunWith(SpringRunner.class)
 public class TestEmq {
 

@@ -17,8 +17,8 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 @EnableConfigurationProperties
 @EnableScheduling
 @EnableAsync
-public class YkkApplication {
+public class ItxinfeiIotApplication {
     public static void main(String[] args) {
-        SpringApplication.run(YkkApplication.class, args);
+        SpringApplication.run(ItxinfeiIotApplication.class, args);
     }
 }

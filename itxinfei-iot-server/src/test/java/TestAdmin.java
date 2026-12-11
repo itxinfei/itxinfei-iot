@@ -1,4 +1,4 @@
-import com.itxinfei.iot.YkkApplication;
+import com.itxinfei.iot.ItxinfeiIotApplication;
 import com.itxinfei.iot.entity.AdminEntity;
 import com.itxinfei.iot.mapper.AdminMapper;
 import org.junit.Test;
@@ -9,7 +9,7 @@ import org.springframework.test.context.junit4.SpringRunner;
 
 import javax.annotation.Resource;
 
-@SpringBootTest(classes = YkkApplication.class)
+@SpringBootTest(classes = ItxinfeiIotApplication.class)
 @RunWith(SpringRunner.class)
 public class TestAdmin {
 

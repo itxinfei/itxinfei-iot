@@ -1,5 +1,5 @@
 import com.fasterxml.jackson.core.JsonProcessingException;
-import com.itxinfei.iot.YkkApplication;
+import com.itxinfei.iot.ItxinfeiIotApplication;
 import com.itxinfei.iot.dto.DeviceInfoDTO;
 import com.itxinfei.iot.service.AlarmService;
 import com.itxinfei.iot.service.QuotaService;
@@ -18,7 +18,7 @@ import java.time.ZoneOffset;
 import java.util.HashMap;
 import java.util.Map;
 
-@SpringBootTest(classes = YkkApplication.class)
+@SpringBootTest(classes = ItxinfeiIotApplication.class)
 @RunWith(SpringRunner.class)
 public class TestQuota {
 
