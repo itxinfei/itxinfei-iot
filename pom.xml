@@ -10,9 +10,9 @@
     </parent>
 
     <groupId>com.itxinfei.iot</groupId>
-    <artifactId>project-itxinfei-iot-java</artifactId>
+    <artifactId>itxinfei-iot-parent</artifactId>
     <version>0.0.1-SNAPSHOT</version>
-    <name>project-itxinfei-iot-java</name>
+    <name>itxinfei-iot-parent</name>
     <description>Demo project for Spring Boot</description>
     <packaging>pom</packaging>
 
