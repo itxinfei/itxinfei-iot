@@ -9,16 +9,16 @@
         <relativePath/> <!-- lookup parent from repository -->
     </parent>
 
-    <groupId>com.yikekong</groupId>
-    <artifactId>project-yikekong-java</artifactId>
+    <groupId>com.itxinfei.iot</groupId>
+    <artifactId>project-itxinfei-iot-java</artifactId>
     <version>0.0.1-SNAPSHOT</version>
-    <name>project-yikekong-java</name>
+    <name>project-itxinfei-iot-java</name>
     <description>Demo project for Spring Boot</description>
     <packaging>pom</packaging>
 
     <modules>
-        <module>ykk-backend</module>
-        <module>ykk-common</module>
+        <module>itxinfei-iot-backend</module>
+        <module>itxinfei-iot-common</module>
     </modules>
 
     <properties>

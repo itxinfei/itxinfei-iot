@@ -1,4 +1,4 @@
-# Yikekong (yikekong)
+# Itxinfei (itxinfei-iot)
 
 [中文](README.md) · English
 

@@ -114,7 +114,7 @@
 ### 🔗 项目链接 & 社区支持
 ![微信公众号二维码](wechat-qr.jpg)
 
-🚀 项目地址：[https://gitee.com/itxinfei/yikekong](https://gitee.com/itxinfei/yikekong)
+🚀 项目地址：[https://gitee.com/itxinfei/itxinfei-iot](https://gitee.com/itxinfei/itxinfei-iot)
 
 👥 QQ交流群：[661543188](https://qm.qq.com/cgi-bin/qm/qr?k=gNgch-wCkfUu-QbI7DZSudrax2BN7vY0&jump_from=webapi&authKey=QHSRnxQvu+h5S3AXGn/DSHrVPiFQAYEk6bSlCE1lS276SFjQAUagV4FG7bHf0OSM)
 

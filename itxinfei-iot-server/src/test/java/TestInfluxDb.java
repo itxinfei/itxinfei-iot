@@ -1,0 +1,60 @@
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.itxinfei.iot.YkkApplication;
+import com.itxinfei.iot.dto.QuotaInfo;
+import com.itxinfei.iot.influx.InfluxRepository;
+import com.itxinfei.iot.service.QuotaService;
+import com.itxinfei.iot.service.ReportService;
+import com.itxinfei.iot.util.JsonUtil;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.junit4.SpringRunner;
+
+import java.util.List;
+
+@SpringBootTest(classes = YkkApplication.class)
+@RunWith(SpringRunner.class)
+public class TestInfluxDb {
+
+
+    @Autowired
+    private InfluxRepository influxRepository;
+
+
+    @Autowired
+    private QuotaService quotaService;
+
+
+    @Test
+    public void testAdd(){
+
+        QuotaInfo quotaInfo=new QuotaInfo();
+        quotaInfo.setDeviceId("123456");
+        quotaInfo.setQuotaId("1");
+        quotaInfo.setQuotaName("温度");
+        quotaInfo.setReferenceValue("0-10");
+        quotaInfo.setUnit("摄氏度");
+        quotaInfo.setAlarm("1");
+        quotaInfo.setValue(11D);
+        influxRepository.add(quotaInfo);
+
+    }
+
+
+    @Test
+    public void testFindLast(){
+        List<QuotaInfo> quotaList = quotaService.getLastQuotaList("100001");
+
+        try {
+            String json = JsonUtil.serialize(quotaList);
+            System.out.println(json);
+        } catch (JsonProcessingException e) {
+            e.printStackTrace();
+        }
+
+    }
+
+
+
+}
