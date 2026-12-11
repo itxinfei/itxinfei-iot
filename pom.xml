@@ -17,8 +17,8 @@
     <packaging>pom</packaging>
 
     <modules>
-        <module>itxinfei-iot-backend</module>
         <module>itxinfei-iot-common</module>
+        <module>itxinfei-iot-server</module>
     </modules>
 
     <properties>
