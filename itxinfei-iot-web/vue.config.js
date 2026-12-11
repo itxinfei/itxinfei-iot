@@ -31,7 +31,7 @@ module.exports = {
     proxy: {
       '/api': {
         target: `http://127.0.0.1:9093`,
-        // target: `https://mock.boxuegu.com/mock/1094`,
+        // target: `https://mock.itxinfei.com/mock/1094`,
         changeOrigin: true,
         pathRewrite: {
           '^/api': ''
