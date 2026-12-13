@@ -1,5 +1,7 @@
 # Itxinfei (itxinfei-iot)
 
+> Website: <https://itxinfei-iot.pages.dev/> | Repository: <https://github.com/itxinfei/itxinfei-iot>
+
 [中文](README.md) · English
 
 An IoT device monitoring middle platform: it watches whether devices are running and raises alerts, and deliberately carries no business functionality — business systems consume its output rather than living inside it.
