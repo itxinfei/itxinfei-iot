@@ -33,3 +33,6 @@ hs_err_pid*
 /doc/
 
 target/
+
+!/docs/demo/
+!/docs/.nojekyll
