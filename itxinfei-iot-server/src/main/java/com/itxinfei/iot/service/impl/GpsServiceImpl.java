@@ -1,6 +1,6 @@
 package com.itxinfei.iot.service.impl;
 
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import com.google.common.collect.Lists;
 import com.itxinfei.iot.dto.DeviceDTO;
 import com.itxinfei.iot.dto.DeviceFullInfo;

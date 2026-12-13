@@ -1,6 +1,6 @@
 package com.itxinfei.iot.service.impl;
 
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import com.itxinfei.iot.entity.BoardEntity;
 import com.itxinfei.iot.mapper.BoardMapper;
 import com.itxinfei.iot.service.BoardService;

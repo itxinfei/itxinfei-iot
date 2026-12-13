@@ -99,7 +99,7 @@ public class QuotaController {
         QueryWrapper<AlarmEntity> queryWrapper = new QueryWrapper<>();
         queryWrapper.lambda()
                 .eq(AlarmEntity::getQuotaId, id);
-        Integer count = alarmService.count(queryWrapper);
+        long count = alarmService.count(queryWrapper);
         if (count > 0) {
             throw new BussinessException("该指标使用中");
         }

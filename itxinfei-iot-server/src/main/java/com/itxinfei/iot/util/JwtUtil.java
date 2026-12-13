@@ -4,11 +4,10 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtBuilder;
 import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.SignatureAlgorithm;
+import io.jsonwebtoken.security.Keys;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.crypto.SecretKey;
-import javax.crypto.spec.SecretKeySpec;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.Base64;
@@ -17,8 +16,8 @@ import java.util.HashMap;
 
 @Slf4j
 public class JwtUtil {
-    //设置秘钥明文
-    public static final String JWT_KEY = "yitxinfei-iotey";
+    // HS256 要求密钥不少于 256 位，这里是 32 字节密钥的 Base64 形式
+    public static final String JWT_KEY = "sVLcOWwRvZXj6dvvHBJF0ErMxl89ts61UPrtThCDrXs=";
 
     /**
      * 生成jwt token
@@ -27,12 +26,9 @@ public class JwtUtil {
      */
     public static String createJWT(Integer adminId) {
 
-        //指定签名中使用的加密算法hs256
-        SignatureAlgorithm signatureAlgorithm = SignatureAlgorithm.HS256;
         //获取当前时间毫秒数
         long nowMillis = System.currentTimeMillis();
         Date now = new Date(nowMillis);
-        //如果传入的超时时间参数为空, 使用默认1小时作为超时时间
 
         ZoneId zoneId = ZoneId.systemDefault();
         //使用当前时间+ 超时时间=具体在哪个时间点超时
@@ -53,10 +49,10 @@ public class JwtUtil {
         SecretKey secretKey = generalKey();
 
         JwtBuilder builder = Jwts.builder()
-                .setSubject(s)//设置json:id和userName
-                .setIssuedAt(now)//签发时间
-                .signWith(signatureAlgorithm, secretKey)//使用hs256加密对称算法签名,第二个是秘钥
-                .setExpiration(expDate);//设置过期时间
+                .subject(s)//设置json:id和userName
+                .issuedAt(now)//签发时间
+                .signWith(secretKey, Jwts.SIG.HS256)//使用hs256加密对称算法签名
+                .expiration(expDate);//设置过期时间
         return builder.compact();
 
     }
@@ -68,8 +64,7 @@ public class JwtUtil {
      */
     public static SecretKey generalKey() {
         byte[] encodedKey = Base64.getDecoder().decode(JwtUtil.JWT_KEY);
-        SecretKey key = new SecretKeySpec(encodedKey, 0, encodedKey.length, "AES");
-        return key;
+        return Keys.hmacShaKeyFor(encodedKey);
     }
 
     /**
@@ -82,8 +77,9 @@ public class JwtUtil {
     public static Claims parseJWT(String jwt) throws Exception {
         SecretKey secretKey = generalKey();
         return Jwts.parser()
-                .setSigningKey(secretKey)
-                .parseClaimsJws(jwt)
-                .getBody();
+                .verifyWith(secretKey)
+                .build()
+                .parseSignedClaims(jwt)
+                .getPayload();
     }
 }

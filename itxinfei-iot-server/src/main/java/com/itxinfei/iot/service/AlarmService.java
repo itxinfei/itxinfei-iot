@@ -1,7 +1,7 @@
 package com.itxinfei.iot.service;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.extension.service.IService;
+import com.baomidou.mybatisplus.spring.service.IService;
 import com.itxinfei.iot.dto.DeviceInfoDTO;
 import com.itxinfei.iot.dto.QuotaAllInfo;
 import com.itxinfei.iot.dto.QuotaDTO;

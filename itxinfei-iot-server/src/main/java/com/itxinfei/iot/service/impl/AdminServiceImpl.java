@@ -1,7 +1,7 @@
 package com.itxinfei.iot.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import com.google.common.base.Strings;
 import com.itxinfei.iot.entity.AdminEntity;
 import com.itxinfei.iot.mapper.AdminMapper;
