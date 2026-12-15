@@ -13,6 +13,7 @@
 <img alt="中间件" src="https://img.shields.io/badge/中间件-RabbitMQ%20+%20Redis-yellowgreen">
 <img alt="前端" src="https://img.shields.io/badge/前端-Vue.js%20+%20ECharts-blue">
 <img alt="部署环境" src="https://img.shields.io/badge/部署-Docker%20+%20Nginx-lightgrey">
+<a href="https://gitee.com/itxinfei/itxinfei-iot/stargazers"><img alt="star" src="https://gitee.com/itxinfei/itxinfei-iot/badge/star.svg?theme=gvp"></a>
 </div>
 </div>
 
@@ -38,6 +39,14 @@
 4. **数据看板**
 - 提供丰富的自定义数据可视化看板
 
+### 痛点与解法
+
+| 你关心的 | 这套怎么解 |
+|---|---|
+| 设备指标数据量大，关系库扛不住时序写入 | InfluxDB 专存指标时序数据，MySQL 只存预制基础数据 |
+| 设备地理位置检索慢 | ElasticSearch 存地理位置，做快速空间检索 |
+| 告警要透传到别的系统，各写各的对接 | 对比告警级别触发后，统一走 Webhook 透传 |
+| 高频访问拖慢数据库 | Redis 缓存高频数据 |
 
 ---
 
@@ -80,6 +89,15 @@
 | 地理位置 | ElasticSearch | 快速空间检索 |
 | 缓存数据 | Redis | 提升高频访问性能 |
 
+## 关键数字
+
+以下来自上文模块清单与存储表，是工程结构与版本统计，不是性能压测数据：
+
+- **6 大功能模块**：图形监控、数据详情、看板管理、设备管理、报警管理、系统管理
+- **4 类存储**：MySQL（预制）/ InfluxDB（时序指标）/ ElasticSearch（地理位置）/ Redis（缓存）
+- **4 项核心能力**：报文采集与指标解析、报警监控、GPS 定位监控、数据看板
+- **3 个工程模块**：`itxinfei-iot-common` / `itxinfei-iot-server` / `itxinfei-iot-web`
+
 ---
 
 ## 🗂️ 数据库设计
@@ -119,6 +137,24 @@
 👥 QQ交流群：[661543188](https://qm.qq.com/cgi-bin/qm/qr?k=gNgch-wCkfUu-QbI7DZSudrax2BN7vY0&jump_from=webapi&authKey=QHSRnxQvu+h5S3AXGn/DSHrVPiFQAYEk6bSlCE1lS276SFjQAUagV4FG7bHf0OSM)
 
 📧 邮箱支持：[itxinfei@gmail.com](mailto:itxinfei@gmail.com)
+
+## 启动命令
+
+后端为多模块 Maven 工程，前端为独立 Web 工程（命令取自仓库内的 `pom.xml` 与 `itxinfei-iot-web/package.json`）：
+
+```bash
+mvn clean install                    # 根目录构建 common + server
+# 启动 itxinfei-iot-server（Spring Boot 主类）
+cd itxinfei-iot-web && npm install && npm run dev   # 前端开发服务
+```
+
+数据库初始化脚本见根目录 `db-2020-09-09.sql`，服务地址与中间件连接在 `config.txt` 配置。
+
+## 边界
+
+- 这是设备监控中台，只做状态监测、指标解析、告警透传与 GPS 定位，**不涉及业务功能**。
+- 演示站为静态页面，数据为示例，不连真实设备。
+- 未做生产级压测与安全审计，接真实设备前请自行补齐。
 
 ## License
 
