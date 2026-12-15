@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>心飞物控 · 设备监控大屏 演示</title>
+<meta name="description" content="心飞物控 设备监控大屏 演示环境，数据为本地虚构。">
+<meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="../assets/demo.css">
+<script src="../assets/gate/demo-gate.js" data-demo-project="itxinfei-iot" data-demo-title="心飞物控 · 设备监控大屏" data-demo-code="itxinfei" data-demo-qrcode="../assets/gate/qrcode.jpg" data-demo-mp-name="心飞为你飞" data-demo-login="login.html"></script>
+</head>
+<body>
+<div id="app"></div>
+<script id="demo-data" type="application/json">{"menu":["设备总览","告警与离线"],"subtitle":"设备监控大屏 · 实时","updated":"数据截至 12-15 10:50","project":"itxinfei-iot","glyph":"IOT","mode":"admin","module":"设备监控大屏","views":[{"lines":{"note":"按时间倒序","items":[{"meta":"-12℃ → -6℃ · 持续 8 分钟","time":"10:42","title":"冷柜 A-12 温度超限"},{"meta":"最后上报 10:21 · EMQ 心跳丢失","time":"10:36","title":"售货柜 B-07 离线"},{"meta":"瞬时流量突增 4 倍","time":"10:18","title":"水表 C-31 脉冲异常"},{"meta":"信号强度 -96dBm","time":"09:54","title":"电表 D-05 通信重连 3 次"},{"meta":"32 台 · 版本 2.4.1","time":"09:30","title":"批量固件升级完成"}],"title":"最新告警"},"kpis":[{"value":"1,842","delta":"在线率 96.4%","label":"在线设备","tone":"up","unit":"台"},{"value":"68","delta":"超过 15 分钟未上报","label":"离线","tone":"warn","unit":"台"},{"value":"86.4","label":"今日上报","unit":"万条"},{"value":"12","label":"待处理告警","unit":"条"}],"chart":{"bars":[{"v":8,"l":"04"},{"v":9,"l":"05"},{"v":18,"l":"06"},{"v":28,"l":"07"},{"v":34,"l":"08"},{"v":32,"l":"09"},{"v":36,"l":"10"}],"note":"单位：千条","title":"近 7 小时上报量"},"sub":"全量设备 · 近 5 分钟","title":"设备总览"},{"kpis":[{"value":"12","delta":"2 条未确认","label":"告警总数","tone":"warn","unit":"条"},{"value":"68","label":"离线设备","unit":"台"},{"value":"31","delta":"平均恢复 42 分钟","label":"今日恢复","tone":"up","unit":"台"}],"table":{"rows":[["冷柜 A-12","冷柜","温度超限 6℃","刚刚",{"t":"告警","tone":"warn"}],["售货柜 B-07","售货柜","心跳丢失","10:21",{"t":"离线","tone":"warn"}],["水表 C-31","智能水表","脉冲异常","10:18",{"t":"告警","tone":"warn"}],["电表 D-05","智能电表","信号弱","09:54",{"t":"观察","tone":"mute"}],["冷柜 A-08","冷柜","温度回升","09:40",{"t":"已恢复","tone":"ok"}],["门禁 E-02","门禁","离线 2 小时","08:12",{"t":"离线","tone":"warn"}],["售货柜 B-11","售货柜","补货提醒","昨天",{"t":"正常","tone":"ok"}],["水表 C-02","智能水表","读数恒定为 0","昨天",{"t":"已恢复","tone":"ok"}]],"note":"按严重度排序","cols":["设备","类型","异常","最后上报","状态"],"title":"异常设备"},"sub":"异常设备优先","title":"告警与离线"}],"name":"心飞物控","brand":"#0E7490"}</script>
+<script>(function(){if(document.getElementById('demo-data')&&!document.getElementById('demo-app-js')){var s=document.createElement('script');s.id='demo-app-js';s.src="../assets/demo.js";document.body.appendChild(s);}})();</script>
+</body></html>
