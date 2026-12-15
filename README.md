@@ -21,7 +21,7 @@
 
 ## 🌐 演示地址
 
-- 在线演示：<https://itxinfei-iot.pages.dev/itxinfei-iot/>
+- 在线演示：<https://itxinfei-iot.pages.dev/demo/>（访问码 itxinfei）
 
 ---
 
