@@ -150,6 +150,34 @@ cd itxinfei-iot-web && npm install && npm run dev   # 前端开发服务
 
 数据库初始化脚本见根目录 `db-2020-09-09.sql`，服务地址与中间件连接在 `config.txt` 配置。
 
+## 界面截图
+
+> 以下为仓库自带在线演示站（`docs/demo/`，静态演示数据，不对接真实后端）的真实运行截图，2026-12-15 用 Chrome 实拍，未做修饰。
+
+<div align="center">
+<img src="docs/screenshots/demo-admin-01.png" alt="运营后台 · 工作台" width="100%">
+</div>
+
+<p align="center"><sub>运营后台 · 工作台</sub></p>
+
+<div align="center">
+<img src="docs/screenshots/demo-admin-02.png" alt="运营后台 · 设备台账" width="100%">
+</div>
+
+<p align="center"><sub>运营后台 · 设备台账</sub></p>
+
+<div align="center">
+<img src="docs/screenshots/demo-screen-01.png" alt="设备监控大屏 · 设备总览" width="100%">
+</div>
+
+<p align="center"><sub>设备监控大屏 · 设备总览</sub></p>
+
+<div align="center">
+<img src="docs/screenshots/demo-screen-02.png" alt="设备监控大屏 · 告警与离线" width="100%">
+</div>
+
+<p align="center"><sub>设备监控大屏 · 告警与离线</sub></p>
+
 ## 边界
 
 - 这是设备监控中台，只做状态监测、指标解析、告警透传与 GPS 定位，**不涉及业务功能**。
