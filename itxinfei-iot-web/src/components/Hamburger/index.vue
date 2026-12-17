@@ -1,28 +1,21 @@
 <template>
-  <div
-    :class="[{'is-active': isActive}]"
-    @click="toggleClick"
-  >
-    <svg-icon
-      name="hamburger"
-      width="20"
-      height="20"
-    />
+  <div :class="{ 'is-active': isActive }" @click="toggleClick">
+    <SvgIcon name="hamburger" width="20" height="20" />
   </div>
 </template>
 
-<script lang="ts">
-import { Component, Prop, Vue } from 'vue-property-decorator'
+<script setup lang="ts">
+/**
+ * Hamburger（Vue 3 script setup）
+ */
+import { SvgIcon } from '@/icons'
 
-@Component({
-  name: 'Hamburger'
-})
-export default class extends Vue {
-  @Prop({ default: false }) private isActive!: boolean
+defineProps<{ isActive?: boolean }>()
 
-  private toggleClick() {
-    this.$emit('toggleClick')
-  }
+const emit = defineEmits<{ (e: 'toggleClick'): void }>()
+
+function toggleClick() {
+  emit('toggleClick')
 }
 </script>
 

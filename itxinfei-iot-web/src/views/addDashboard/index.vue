@@ -7,12 +7,12 @@
       </el-breadcrumb>
     </div>
     <div class="content">
-      <el-form :model="form" label-width="100px" style="padding:10px; position: relative;" ref="form" label-position="left" >
-        <el-form-item label="看板名称：" prop="name" >
-          <el-input v-model="form.name" size="small" placeholder="请输入看板名称" ></el-input>
+      <el-form :model="form" label-width="100px" style="padding:10px; position: relative;" ref="formRef" label-position="left">
+        <el-form-item label="看板名称：" prop="name">
+          <el-input v-model="form.name" size="small" placeholder="请输入看板名称" />
         </el-form-item>
         <div class="fromRow">
-          <el-form-item label="选择指标" prop="quota"  >
+          <el-form-item label="选择指标" prop="quota">
             <el-select
               v-model="form.quota"
               filterable
@@ -26,222 +26,226 @@
                 :key="item.id"
                 :label="item.name"
                 :value="item.id"
-              >
-              </el-option>
+              />
             </el-select>
           </el-form-item>
           <div class="fromCol">
-            <el-select v-model="form.deviceIdList" filterable multiple placeholder="设备（多选）" size="small" :multiple-limit=5 class="select-box" >
+            <el-select
+              v-model="form.deviceIdList"
+              filterable
+              multiple
+              placeholder="设备（多选）"
+              size="small"
+              :multiple-limit="5"
+              class="select-box"
+            >
               <el-option v-for="item in quotaDevicesArr" :key="item" :label="item" :value="item" />
             </el-select>
           </div>
-          
-        </div>  
-        <div class="butLook" @click="lookHandle"> 预览 </div> 
+        </div>
+        <div class="butLook" @click="lookHandle"> 预览 </div>
       </el-form>
       <div class="chart-box" v-if="chartShow">
         <div class="chartTop">
-         <div>
-          <ChartsFilter  @timeCallback="timeCallback" mark='look' @typeCallback="typeCallback" :isTypeSelectShow="false" />
-        </div>
+          <div>
+            <ChartsFilter @timeCallback="timeCallback" mark="look" @typeCallback="typeCallback" :isTypeSelectShow="false" />
+          </div>
         </div>
         <line-chart :chart-data="lineChartData" :key="restKey" width="100%" height="300px" />
       </div>
 
       <div class="submit">
         <el-button @click="cancel" size="small">取消</el-button>
-        <el-button type="primary" size="small" @click="onSubmit" style="margin-left:30px" >确定</el-button>
+        <el-button type="primary" size="small" @click="onSubmit" style="margin-left:30px">确定</el-button>
       </div>
     </div>
   </div>
 </template>
 
-<script lang="ts">
-import { Component, Vue, Watch } from "vue-property-decorator";
-import ChartsFilter from "@/components/ChartsFilter/index.vue";
-import BarChart from "@/components/Charts/BarChart.vue";
-import LineChart from "@/components/Charts/LineChart.vue";
+<script setup lang="ts">
+/**
+ * addDashboard（Vue 3 script setup）
+ */
+import { ref, reactive, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
+import { ElMessage } from 'element-plus'
+import moment from 'moment'
+import ChartsFilter from '@/components/ChartsFilter/index.vue'
+import LineChart from '@/components/Charts/LineChart.vue'
 import {
   boardSystemBoard,
   quotaNumberQuota,
   quotaDevices,
   board,
   addBoard,
-  preview,
-} from "@/api/dashboard";
+  preview
+} from '@/api/dashboard'
 
-@Component({
-  name: "addDashboard",
-  components: {
-    ChartsFilter,
-    BarChart,
-    LineChart
-  }
+const router = useRouter()
+
+const form = reactive({
+  adminId: '1',
+  name: '',
+  quota: '',
+  deviceIdList: [] as string[],
+  system: false
 })
 
-export default class extends Vue {
-  private form = {
-    adminId: '1',
-    name: '',
-    quota: '',
-    deviceIdList: [],
-    system: false
-  };
+const type = ref(3)
+const chartShow = ref(false)
+const restKey = ref(0)
+const lineChartData = ref<any[]>([])
 
-  private type = 3;
-  private chartShow = false;
-  private restKey = 0
-  private lineChartData:any[] = []
+// 指标
+const quotaNumberQuotaArr = ref<any[]>([])
+// 设备
+const quotaDevicesArr = ref<any[]>([])
 
-  //指标
-  private quotaNumberQuotaArr: any = [];
-  //设备
-  private quotaDevicesArr: any = [];
+onMounted(() => {
+  getQuotaNumberQuota()
+})
 
-  mounted() {
-    this.getQuotaNumberQuota();
+// 预览
+async function lookHandle(typeOpt?: number) {
+  if (!verification()) {
+    return
   }
-
-  // 预览
-  async lookHandle(type?:number){
-    if (!this.verification()){
-      return 
-    }
-    const start = (this as any).moment().subtract('days', 6).format('YYYY-MM-DD 00:00:00')
-    const end = (this as any).moment().format('YYYY-MM-DD 23:59:59')
-    const oneHourSt = (this as any).moment().subtract('hour', 1).format('YYYY-MM-DD HH:mm:ss')
-    const oneHourEt = (this as any).moment().format('YYYY-MM-DD HH:mm:ss')
-      // 1天的时间
-    const oneDaySt = (this as any).moment().format('YYYY-MM-DD 00:00:00')
-    const oneDayEt = (this as any).moment().format('YYYY-MM-DD 23:59:59')
-      // 7天的时间
-    const DayTimeSt = (this as any).moment().subtract('days', 6).format('YYYY-MM-DD 00:00:00')
-    const DayTimeEt = (this as any).moment().format('YYYY-MM-DD 23:59:59')
-    let params = {...this.form,start:DayTimeSt,end:DayTimeEt,type:'3', quotaId:this.form.quota}
-    if (type == 0) {
-      params = {...this.form,start:oneHourSt,end:oneHourEt,type:'1', quotaId:this.form.quota}
-    } 
-    if(type == 1){
-      params = {...this.form,start:oneDaySt,end:oneDayEt,type:'2', quotaId:this.form.quota}
-    }
-    await preview(params).then((res: any) => {
-        if (res.xdata) {
-          res.name = this.form.name
-          this.lineChartData = res
-          this.chartShow = true
-          this.restKey++
-        } else {
-          this.$message.error('所选设备暂时没有数据可预览！')
-        }
-    })
-    
+  const start = moment().subtract('days', 6).format('YYYY-MM-DD 00:00:00')
+  const end = moment().format('YYYY-MM-DD 23:59:59')
+  const oneHourSt = moment().subtract('hour', 1).format('YYYY-MM-DD HH:mm:ss')
+  const oneHourEt = moment().format('YYYY-MM-DD HH:mm:ss')
+  // 1天的时间
+  const oneDaySt = moment().format('YYYY-MM-DD 00:00:00')
+  const oneDayEt = moment().format('YYYY-MM-DD 23:59:59')
+  // 7天的时间
+  const DayTimeSt = moment().subtract('days', 6).format('YYYY-MM-DD 00:00:00')
+  const DayTimeEt = moment().format('YYYY-MM-DD 23:59:59')
+  let params = { ...form, start: DayTimeSt, end: DayTimeEt, type: '3', quotaId: form.quota }
+  if (typeOpt == 0) {
+    params = { ...form, start: oneHourSt, end: oneHourEt, type: '1', quotaId: form.quota }
   }
-
-  async onSubmit() {
-    if (!this.verification()){
-      return 
-    }
-    const params = {...this.form, device:this.form.deviceIdList.join(',')}
-    await addBoard(params).then((res: any) => {
-        if (res) {
-          this.$message.success('看板添加成功')
-          this.cancel()
-        }
-    })
+  if (typeOpt == 1) {
+    params = { ...form, start: oneDaySt, end: oneDayEt, type: '2', quotaId: form.quota }
   }
-
-  verification(){
-    const verData = this.form
-    if (!verData.name || verData.name.trim() == '') {
-      this.$message.error('请输入看板名称')
-      return false
-    }
-    if (!verData.quota || String(verData.quota).trim() == '') {
-      this.$message.error('请选择指标')
-      return false
-    }
-    if (verData.deviceIdList.length == 0) {
-      this.$message.error('请选择设备')
-      return false
-    }
-    return true
-  }
-
-  private cancel() {
-    this.$router.push("/");
-  }
-  
-  private typeCallback(res: any) {
-    this.type = res
-  }
-
-  private timeCallback({type, mark}:any){
-    this.lookHandle(type)
-  }
-
-  //获取指标
-  async getQuotaNumberQuota() {
-    await quotaNumberQuota().then((res:any) => {
-      this.quotaNumberQuotaArr = [...res.items];
-    })
-    
-  }
-
-  //获取设备
-  async getQuotaDevices() {
-    this.form.deviceIdList = []
-    await quotaDevices({ quotaId: this.form.quota,page:1, pageSize: 1000 }).then((res:any) => {
-      this.quotaDevicesArr = [...res.items];
-    })
+  const res: any = await preview(params)
+  if (res.xdata) {
+    res.name = form.name
+    lineChartData.value = res
+    chartShow.value = true
+    restKey.value++
+  } else {
+    ElMessage.error('所选设备暂时没有数据可预览！')
   }
 }
+
+async function onSubmit() {
+  if (!verification()) {
+    return
+  }
+  const params = { ...form, device: form.deviceIdList.join(',') }
+  const res: any = await addBoard(params)
+  if (res) {
+    ElMessage.success('看板添加成功')
+    cancel()
+  }
+}
+
+function verification() {
+  const verData = form
+  if (!verData.name || verData.name.trim() == '') {
+    ElMessage.error('请输入看板名称')
+    return false
+  }
+  if (!verData.quota || String(verData.quota).trim() == '') {
+    ElMessage.error('请选择指标')
+    return false
+  }
+  if (verData.deviceIdList.length == 0) {
+    ElMessage.error('请选择设备')
+    return false
+  }
+  return true
+}
+
+function cancel() {
+  router.push('/')
+}
+
+function typeCallback(res: any) {
+  type.value = res
+}
+
+function timeCallback({ type: typeVal }: any) {
+  lookHandle(typeVal)
+}
+
+// 获取指标
+async function getQuotaNumberQuota() {
+  const res: any = await quotaNumberQuota()
+  quotaNumberQuotaArr.value = [...res.items]
+}
+
+// 获取设备
+async function getQuotaDevices() {
+  form.deviceIdList = []
+  const res: any = await quotaDevices({ quotaId: form.quota, page: 1, pageSize: 1000 })
+  quotaDevicesArr.value = [...res.items]
+}
 </script>
+
 <style lang="scss">
-.addDishBoard-container{
-  .el-breadcrumb{
+.addDishBoard-container {
+  .el-breadcrumb {
     font-size: 16px;
   }
-  .el-button--small{
+
+  .el-button--small {
     width: 88px;
     height: 36px;
   }
 }
-
 </style>
+
 <style lang="scss" scoped>
-.addDishBoard{
-  &-container{
-    height: calc(100vh-68px);
-    
-    .topHander{
+.addDishBoard {
+  &-container {
+    height: calc(100vh - 68px);
+
+    .topHander {
       margin: 0 41px;
-      padding:27px 0px 15px 0px;
+      padding: 27px 0px 15px 0px;
     }
-    .content{
+
+    .content {
       margin: 0 41px;
       padding: 15px 40px;
       background: #ffffff;
       border-radius: 8px;
-      .fromRow{
+
+      .fromRow {
         display: flex;
       }
-      .fromCol{
+
+      .fromCol {
         position: relative;
         margin-left: 20px;
         top: 2px;
       }
-      .chart-box{
-        .chartTop{
+
+      .chart-box {
+        .chartTop {
           display: flex;
           justify-content: space-between;
         }
       }
-      .submit{
+
+      .submit {
         text-align: center;
-        padding:10px;
+        padding: 10px;
         margin-top: 20px;
       }
-      .butLook{
+
+      .butLook {
         position: absolute;
         right: 10px;
         bottom: 34px;

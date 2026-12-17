@@ -1,17 +1,23 @@
+/**
+ * axios 封装（Vue 3 迁移）
+ * Message/MessageBox: element-ui → element-plus（调用签名一致）
+ * UserModule.token → Pinia user store
+ * 业务拦截逻辑保持零改动。
+ */
 import axios from 'axios'
-import { Message, MessageBox } from 'element-ui'
-import { UserModule } from '@/store/modules/user'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import { useUserStore } from '@/store/modules/user'
 
 const service = axios.create({
-  baseURL: process.env.VUE_APP_BASE_API,
+  baseURL: '/api',
   timeout: 50000
 })
 
 // Request interceptors
 service.interceptors.request.use(
   (config) => {
-    if (UserModule.token) {
-      config.headers['Authorization'] = UserModule.token
+    if (useUserStore().token) {
+      config.headers['Authorization'] = useUserStore().token
     }
     return config
   },
@@ -33,13 +39,13 @@ service.interceptors.response.use(
     // You can change this part for your own usage.
     const res = response.data
     if (response.status !== 200) {
-      Message({
+      ElMessage({
         message: res.message || 'Error',
         type: 'error',
         duration: 5 * 1000
       })
       if (res.code === 50008 || res.code === 50012 || res.code === 50014) {
-        MessageBox.confirm(
+        ElMessageBox.confirm(
           'You have been logged out, try to login again.',
           'Log out',
           {
@@ -48,7 +54,7 @@ service.interceptors.response.use(
             type: 'warning'
           }
         ).then(() => {
-          UserModule.ResetToken()
+          useUserStore().ResetToken()
           location.reload() // To prevent bugs from vue-router
         })
       }
@@ -59,12 +65,12 @@ service.interceptors.response.use(
   },
   (error) => {
     console.log(error.response)
-    if (error.response.status == 401) {
-      UserModule.ResetToken()
+    if (error.response && error.response.status == 401) {
+      useUserStore().ResetToken()
       location.reload()
     }
-    Message({
-      message: error.response.data || error.message,
+    ElMessage({
+      message: error.response?.data || error.message,
       type: 'error',
       duration: 5 * 1000
     })

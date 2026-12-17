@@ -1,210 +1,141 @@
 <template>
   <div class="navbar">
-    <!-- <hamburger
-      id="hamburger-container"
-      :is-active="sidebar.opened"
-      class="hamburger-container"
-      @toggleClick="toggleSideBar"
-    /> -->
-    <!-- <breadcrumb
-      id="breadcrumb-container"
-      class="breadcrumb-container"
-    /> -->
-    <div class="logo"><img src="./../../../assets/loginIcon.png" width="62" alt=""></div>
+    <!-- hamburger / breadcrumb 旧版已注释，组件保留导入但不渲染 -->
+    <div class="logo"><img src="./../../../assets/loginIcon.png" width="62" alt="" /></div>
     <div
-      :class="{'router-item':true,'router-item-active': routerIndex == index}"
-      v-for="(item,index) in routerArr"
+      :class="{ 'router-item': true, 'router-item-active': routerIndex === index }"
+      v-for="(item, index) in routerArr"
       :key="index"
       @click="routerItemClick(index)"
-    ><span :class="['iconfont',item.icon]"></span>{{item.name}}</div>
+    >
+      <span :class="['iconfont', item.icon]" />
+      {{ item.name }}
+    </div>
     <div class="right-menu">
-      <el-dropdown
-        class="avatar-container right-menu-item hover-effect"
-        trigger="click"
-      >
+      <el-dropdown class="avatar-container right-menu-item hover-effect" trigger="click">
         <div class="avatar-wrapper">
-          <img
-            src="./../../../assets/img/Avatar.png"
-            class="user-avatar"
-          >
+          <img src="./../../../assets/img/Avatar.png" class="user-avatar" />
           <span class="title">Admin</span>
-          <i class="el-icon-caret-bottom" />
+          <el-icon class="el-icon-caret-bottom"><CaretBottom /></el-icon>
         </div>
-        <el-dropdown-menu slot="dropdown">
-          <el-dropdown-item>
-            <span
-              style="display:block;"
-              @click="logout"
-            >退出登录</span>
-          </el-dropdown-item>
-        </el-dropdown-menu>
+        <template #dropdown>
+          <el-dropdown-menu>
+            <el-dropdown-item>
+              <span style="display: block" @click="logout">退出登录</span>
+            </el-dropdown-item>
+          </el-dropdown-menu>
+        </template>
       </el-dropdown>
     </div>
   </div>
 </template>
 
-<script lang="ts">
-import { Component, Vue, Watch } from "vue-property-decorator";
-import { AppModule } from "@/store/modules/app";
-import { UserModule } from "@/store/modules/user";
-import Breadcrumb from "@/components/Breadcrumb/index.vue";
-import Hamburger from "@/components/Hamburger/index.vue";
-import { watch } from "fs";
+<script setup lang="ts">
+/**
+ * Navbar（Vue 3 script setup）
+ * el-icon-caret-bottom：Element UI 字体图标 class → Element Plus 图标组件
+ * el-dropdown 的 slot="dropdown" → #dropdown
+ */
+import { ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { ElMessageBox } from 'element-plus'
+import { CaretBottom } from '@element-plus/icons-vue'
+import { useUserStore } from '@/store/modules/user'
 
-@Component({
-  name: "Navbar",
-  components: {
-    Breadcrumb,
-    Hamburger
-  }
-})
-export default class extends Vue {
-  private routerIndex = 0;
-  private routerArr = [
-    {
-      name: "首页",
-      icon: 'icon-shouyebeifen2',
-      url: "/dashboard"
-    },
-    {
-      name: "数据详情",
-      icon: 'icon-shuju2',
-      url: "/data/info"
-    },
-    {
-      name: "设备管理",
-      icon: 'icon-shezhi',
-      url: "/equipment/list"
-    },
-    {
-      name: "报警管理",
-      icon: 'icon-baojingalarm8beifen',
-      url: "/alarmLog/list"
+const routerArr = [
+  { name: '首页', icon: 'icon-shouyebeifen2', url: '/dashboard' },
+  { name: '数据详情', icon: 'icon-shuju2', url: '/data/info' },
+  { name: '设备管理', icon: 'icon-shezhi', url: '/equipment/list' },
+  { name: '报警管理', icon: 'icon-baojingalarm8beifen', url: '/alarmLog/list' }
+]
+
+// 路由改变时选中状态（selected == routerArr 下标）
+const routerBrr = [
+  { selected: 0, url: '/dashboard' },
+  { selected: 0, url: '/dashboardDetails' },
+  { selected: 0, url: '/addDashboard' },
+  { selected: 1, url: '/data/info' },
+  { selected: 2, url: '/equipment/list' },
+  { selected: 2, url: '/fingerMark/list' },
+  { selected: 3, url: '/alarmLog/list' },
+  { selected: 3, url: '/alarmManage/list' }
+]
+
+const route = useRoute()
+const router = useRouter()
+const routerIndex = ref(0)
+
+function routerSelectd() {
+  routerBrr.forEach((item, index) => {
+    if (route.path === item.url) {
+      routerIndex.value = item.selected
     }
-  ];
+  })
+}
 
-  //路由改变时选中状态
-  // selected == routerArr下标
-  private routerBrr = [
-    {
-      selected: 0,
-      url: "/dashboard"
-    },
-    {
-      selected: 0,
-      url: "/dashboardDetails"
-    },
-    {
-      selected: 0,
-      url: "/addDashboard"
-    },
-    {
-      selected: 1,
-      url: "/data/info"
-    },
-    {
-      selected: 2,
-      url: "/equipment/list"
-    },
-    {
-      selected: 2,
-      url: "/fingerMark/list"
-    },
-    {
-      selected: 3,
-      url: "/alarmLog/list"
-    },
-    {
-      selected: 3,
-      url: "/alarmManage/list"
-    }
-  ];
+// 旧 @Watch("$route")：mounted + $route 变化
+watch(() => route.path, routerSelectd)
+routerSelectd()
 
-  @Watch("$route")
-  onChangeValue() {
-    this.routerSelectd();
-  }
+const userStore = useUserStore()
 
-  mounted() {
-    //默认选中
-    this.routerSelectd();
-  }
-
-  private routerSelectd() {
-    this.routerBrr.forEach((item, index) => {
-      if (this.$route.path == item.url) {
-        this.routerIndex = item.selected;
-      }
-    });
-  }
-
-  get sidebar() {
-    return AppModule.sidebar;
-  }
-
-  get device() {
-    return AppModule.device.toString();
-  }
-
-  get avatar() {
-    return UserModule.avatar;
-  }
-
-  private toggleSideBar() {
-    AppModule.ToggleSideBar(false);
-  }
-
-  private async logout() {
-    this.$confirm('确认退出系统?', '', {
+async function logout() {
+  try {
+    await ElMessageBox.confirm('确认退出系统?', '', {
       confirmButtonText: '确定',
-      cancelButtonText: '取消',
-    }).then(async () => {
-       await UserModule.LogOut();
-       this.$router.push(`/login?redirect=${this.$route.fullPath}`);
-    }).catch((err:any) => {
-      console.log('取消操作！')
+      cancelButtonText: '取消'
     })
+    await userStore.LogOut()
+    router.push(`/login?redirect=${route.fullPath}`)
+  } catch (err) {
+    console.log('取消操作！')
   }
+}
 
-  //导航点击
-  private routerItemClick(index: any) {
-    if (!this.routerArr[index].url) {
-      return;
-    }
-    if (this.$route.path != this.routerArr[index].url) {
-      this.routerIndex = index;
-      this.$router.push(this.routerArr[index].url);
-    }
+function routerItemClick(index: number) {
+  const item = routerArr[index]
+  if (!item.url) {
+    return
+  }
+  if (route.path !== item.url) {
+    routerIndex.value = index
+    router.push(item.url)
   }
 }
 </script>
+
 <style lang="scss">
-.el-message-box{
-    width: 322px;
-    padding: 50px 0;
-    text-align: center;
-    border-radius: 10px;
+.el-message-box {
+  width: 322px;
+  padding: 50px 0;
+  text-align: center;
+  border-radius: 10px;
 }
-.el-message-box__message{
+
+.el-message-box__message {
   font-size: 20px;
-  font-weight: 600px;
+  font-weight: 600;
   line-height: 40px;
   margin-bottom: 20px;
 }
-.el-message-box__header{
+
+.el-message-box__header {
   display: none;
 }
-.el-message-box__btns{
+
+.el-message-box__btns {
   text-align: center;
 }
-.el-message-box__btns button:nth-child(1){
+
+.el-message-box__btns button:nth-child(1) {
   width: 80px;
   height: 36px;
   border: 1px solid #5584ff;
   border-radius: 4px;
-  color:#5584ff;
+  color: #5584ff;
 }
-.el-message-box__btns button:nth-child(2){
+
+.el-message-box__btns button:nth-child(2) {
   margin-left: 30px;
   width: 80px;
   height: 36px;
@@ -212,34 +143,23 @@ export default class extends Vue {
   border-radius: 4px;
 }
 </style>
+
 <style lang="scss" scoped>
 .navbar {
   overflow: hidden;
   position: fixed;
-  top:0px;
+  top: 0px;
   z-index: 999;
   width: 100%;
   height: 66px;
   background: #333550;
-  box-shadow: 6px 3px 10px 0px rgba(0,0,0,0.05); 
+  box-shadow: 6px 3px 10px 0px rgba(0, 0, 0, 0.05);
   display: flex;
   align-items: center;
-  .iconfont{
+
+  .iconfont {
     margin-right: 10px;
     font-weight: bold;
-  }
-  .hamburger-container {
-    line-height: 46px;
-    height: 100%;
-    float: left;
-    padding: 0 15px;
-    cursor: pointer;
-    transition: background 0.3s;
-    -webkit-tap-highlight-color: transparent;
-
-    &:hover {
-      background: rgba(0, 0, 0, 0.025);
-    }
   }
 
   .logo {
@@ -254,9 +174,9 @@ export default class extends Vue {
     font-weight: 600;
     margin-right: 20px;
   }
+
   .router-item {
     position: relative;
-    // width: 100px;
     margin-right: 50px;
     display: flex;
     align-items: center;
@@ -265,7 +185,8 @@ export default class extends Vue {
     font-size: 14px;
     cursor: pointer;
   }
-  .router-item-active::before{
+
+  .router-item-active::before {
     content: '';
     display: inline-block;
     position: absolute;
@@ -309,15 +230,18 @@ export default class extends Vue {
       margin-right: 30px;
       display: flex;
       align-items: center;
+
       .avatar-wrapper {
         position: relative;
         display: flex;
         align-items: center;
-        .title{
+
+        .title {
           font-size: 18px;
           color: #fff;
           margin: 0 5px;
         }
+
         .user-avatar {
           cursor: pointer;
           width: 36px;

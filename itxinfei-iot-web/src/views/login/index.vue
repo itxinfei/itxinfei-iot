@@ -1,7 +1,7 @@
 <template>
   <div class="login-container">
     <el-form
-      ref="loginForm"
+      ref="loginFormRef"
       :model="loginForm"
       :rules="loginRules"
       class="login-form"
@@ -15,11 +15,8 @@
       </div>
 
       <el-form-item prop="username">
-        <!-- <span class="svg-container"> -->
-          <!-- <svg-icon name="user" /> -->
-        <!-- </span> --> 
         <el-input
-          ref="username"
+          ref="usernameRef"
           v-model="loginForm.username"
           name="username"
           type="text"
@@ -29,141 +26,140 @@
       </el-form-item>
 
       <el-form-item prop="password">
-        <!-- <span class="svg-container">
-          <svg-icon name="password" />
-        </span> -->
         <el-input
           :key="passwordType"
-          ref="password"
+          ref="passwordRef"
           v-model="loginForm.password"
           :type="passwordType"
           placeholder="请输入密码"
           name="password"
           autocomplete="on"
-          @keyup.enter.native="handleLogin"
+          @keyup.enter="handleLogin"
         />
-        <span
-          class="show-pwd"
-          @click="showPwd"
-        >
-          <!-- <svg-icon :name="passwordType === 'password' ? 'eye-off' : 'eye-on'" /> -->
-        </span>
+        <span class="show-pwd" @click="showPwd" />
       </el-form-item>
 
-      <el-button
-        :loading="loading"
-        type="primary"
-        class="submit"
-        @click.native.prevent="handleLogin"
-      >
+      <el-button :loading="loading" type="primary" class="submit" @click.prevent="handleLogin">
         登录
       </el-button>
     </el-form>
   </div>
 </template>
 
-<script lang="ts">
-import { Component, Vue, Watch } from "vue-property-decorator";
-import { Route } from "vue-router";
-import { Dictionary } from "vue-router/types/router";
-import { Form as ElForm, Input } from "element-ui";
-import { UserModule } from "@/store/modules/user";
-import { isValidUsername } from "@/utils/validate";
-const bcrypt = require("bcryptjs");
-@Component({
-  name: "Login"
+<script setup lang="ts">
+/**
+ * Login（Vue 3 script setup）
+ * Element UI → Element Plus：Form ref validate 回调不变；focus 仍走 ref.expose
+ * .native 修饰符移除；$message → ElMessage
+ */
+import { reactive, ref, nextTick, onMounted, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import type { FormInstance, FormItemRule } from 'element-plus'
+import type { LocationQuery } from 'vue-router'
+import { ElMessage } from 'element-plus'
+import { useUserStore } from '@/store/modules/user'
+import { isValidUsername } from '@/utils/validate'
+
+const route = useRoute()
+const router = useRouter()
+const userStore = useUserStore()
+
+const usernameRef = ref<FormInstance>()
+const passwordRef = ref<FormInstance>()
+const loginFormRef = ref<FormInstance>()
+
+const loginForm = reactive({
+  username: 'admin',
+  password: 'admin'
 })
-export default class extends Vue {
-  private validateUsername = (rule: any, value: string, callback: Function) => {
-    if (!isValidUsername(value)) {
-      callback(new Error("请输入正确的账号"));
-    } else {
-      callback();
-    }
-  };
-  private validatePassword = (rule: any, value: string, callback: Function) => {
-    if (value.length < 5) {
-      callback(new Error("请输入正确的密码"));
-    } else {
-      callback();
-    }
-  };
-  private loginForm = {
-    username: "admin",
-    password: "admin"
-  };
-  private loginRules = {
-    username: [{ validator: this.validateUsername, trigger: "blur" }],
-    password: [{ validator: this.validatePassword, trigger: "blur" }]
-  };
-  private passwordType = "password";
-  private loading = false;
-  private showDialog = false;
-  private redirect?: string;
-  private otherQuery: Dictionary<string> = {};
 
-  @Watch("$route", { immediate: true })
-  private onRouteChange(route: Route) {
-    const query = route.query as Dictionary<string>;
-    if (query) {
-      this.redirect = query.redirect;
-      this.otherQuery = this.getOtherQuery(query);
-    }
+function validateUsername(_rule: any, value: string, callback: (err?: Error) => void) {
+  if (!isValidUsername(value)) {
+    callback(new Error('请输入正确的账号'))
+  } else {
+    callback()
   }
+}
 
-  mounted() {
-    if (this.loginForm.username === "") {
-      (this.$refs.username as Input).focus();
-    } else if (this.loginForm.password === "") {
-      (this.$refs.password as Input).focus();
-    }
+function validatePassword(_rule: any, value: string, callback: (err?: Error) => void) {
+  if (value.length < 5) {
+    callback(new Error('请输入正确的密码'))
+  } else {
+    callback()
   }
+}
 
-  private showPwd() {
-    if (this.passwordType === "password") {
-      this.passwordType = "";
-    } else {
-      this.passwordType = "password";
-    }
-    this.$nextTick(() => {
-      (this.$refs.password as Input).focus();
-    });
+const loginRules = {
+  username: [{ validator: validateUsername, trigger: 'blur' } as FormItemRule],
+  password: [{ validator: validatePassword, trigger: 'blur' } as FormItemRule]
+}
+
+const passwordType = ref('password')
+const loading = ref(false)
+const redirect = ref<string | undefined>(undefined)
+const otherQuery = ref<Record<string, string>>({})
+
+// 旧 @Watch('$route', { immediate: true })
+function syncFromRoute() {
+  const query = route.query as LocationQuery
+  if (query) {
+    redirect.value = query.redirect as string | undefined
+    otherQuery.value = getOtherQuery(query)
   }
+}
+syncFromRoute()
+watch(() => route.query, syncFromRoute)
 
-  private handleLogin() {
-    (this.$refs.loginForm as ElForm).validate(async (valid: boolean) => {
-      if (valid) {
-        this.loading = true;
-        await UserModule.Login(this.loginForm).then((res:any) => {
-          if (res.success){
-            this.$router.push({
-              path: this.redirect || "/",
-              query: this.otherQuery
-            });
-            // Just to simulate the time of the request
-            setTimeout(() => {
-              this.loading = false;
-            }, 0.5 * 1000);
-          } else {
-            this.$message.error('用户名或密码错误')
-            this.loading = false;
-          }
-        })
-        
-      } else {
-        return false;
+onMounted(() => {
+  if (loginForm.username === '') {
+    usernameRef.value?.focus()
+  } else if (loginForm.password === '') {
+    passwordRef.value?.focus()
+  }
+})
+
+function showPwd() {
+  passwordType.value = passwordType.value === 'password' ? '' : 'password'
+  nextTick(() => {
+    passwordRef.value?.focus()
+  })
+}
+
+function getOtherQuery(query: LocationQuery): Record<string, string> {
+  return Object.keys(query).reduce((acc: Record<string, string>, cur: string) => {
+    if (cur !== 'redirect') {
+      acc[cur] = query[cur] as string
+    }
+    return acc
+  }, {})
+}
+
+async function handleLogin() {
+  await loginFormRef.value?.validate(async (valid: boolean) => {
+    if (valid) {
+      loading.value = true
+      try {
+        const res: any = await userStore.Login(loginForm)
+        if (res.success) {
+          router.push({
+            path: redirect.value || '/',
+            query: otherQuery.value
+          })
+          // Just to simulate the time of the request
+          setTimeout(() => {
+            loading.value = false
+          }, 0.5 * 1000)
+        } else {
+          ElMessage.error('用户名或密码错误')
+          loading.value = false
+        }
+      } catch (err) {
+        loading.value = false
       }
-    });
-  }
-
-  private getOtherQuery(query: Dictionary<string>) {
-    return Object.keys(query).reduce((acc, cur) => {
-      if (cur !== "redirect") {
-        acc[cur] = query[cur];
-      }
-      return acc;
-    }, {} as Dictionary<string>);
-  }
+    } else {
+      return false
+    }
+  })
 }
 </script>
 
@@ -173,6 +169,7 @@ export default class extends Vue {
     input {
       color: $loginCursorColor;
     }
+
     input::first-line {
       color: $lightGray;
     }
@@ -209,10 +206,11 @@ export default class extends Vue {
     color: #000000;
   }
 
-  .el-form-item__error{
+  .el-form-item__error {
     line-height: 15px;
   }
-  .el-form-item__error::before{
+
+  .el-form-item__error::before {
     font-family: "iconfont" !important;
     font-size: 12px;
     margin-right: 5px;
@@ -229,14 +227,14 @@ export default class extends Vue {
   height: 100%;
   width: 100%;
   overflow: hidden;
-  // background-color: $loginBg;
   background: url("../../assets/background.png") no-repeat center center;
   background-size: cover;
+
   .login-form {
     position: absolute;
     top: 50%;
     left: 50%;
-    transform:translate(-50%, -50%);
+    transform: translate(-50%, -50%);
     width: 450px;
     height: 400px;
     padding-left: 34px;
@@ -244,10 +242,11 @@ export default class extends Vue {
     overflow: hidden;
     background-color: #ffffff;
     border-radius: 10px;
-    .submit{
+
+    .submit {
       width: 100%;
       margin-top: 20px;
-      border:none;
+      border: none;
       height: 50px;
       background: #5584ff;
     }
@@ -277,6 +276,7 @@ export default class extends Vue {
     position: relative;
     margin-top: 35px;
     margin-bottom: 35px;
+
     .title {
       font-size: 26px;
       color: $lightGray;

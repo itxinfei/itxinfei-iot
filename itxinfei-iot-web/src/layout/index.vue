@@ -1,49 +1,86 @@
 <template>
-  <div
-    :class="classObj"
-    class="app-wrapper"
-  >
+  <div :class="classObj" class="app-wrapper">
     <div
       v-if="classObj.mobile && sidebar.opened"
       class="drawer-bg"
       @click="handleClickOutside"
     />
-    <!-- <sidebar class="sidebar-container" /> -->
+    <!-- sidebar 在旧版已被注释，保留组件不再渲染；main-container 常显 -->
     <div class="main-container">
-      <navbar />
-      <app-main />
+      <Navbar />
+      <AppMain />
     </div>
   </div>
 </template>
 
-<script lang="ts">
-import { Component } from "vue-property-decorator";
-import { mixins } from "vue-class-component";
-import { DeviceType, AppModule } from "@/store/modules/app";
-import { AppMain, Navbar, Sidebar } from "./components";
-import ResizeMixin from "./mixin/resize";
+<script setup lang="ts">
+/**
+ * Layout（Vue 3 script setup）
+ * ResizeMixin → 内联 composable 逻辑（window resize 监听 + 移动端判定）
+ */
+import { computed, onMounted, onBeforeUnmount, watch } from 'vue'
+import { DeviceType, useAppStore } from '@/store/modules/app'
+import Navbar from './components/Navbar/index.vue'
+import AppMain from './components/AppMain.vue'
 
-@Component({
-  name: "Layout",
-  components: {
-    AppMain,
-    Navbar,
-    Sidebar
+const WIDTH = 992 // refer to Bootstrap's responsive design
+
+const appStore = useAppStore()
+
+const sidebar = computed(() => appStore.sidebar)
+const device = computed(() => appStore.device)
+
+const classObj = computed(() => ({
+  hideSidebar: !sidebar.value.opened,
+  openSidebar: sidebar.value.opened,
+  withoutAnimation: sidebar.value.withoutAnimation,
+  mobile: device.value === DeviceType.Mobile
+}))
+
+function isMobile(): boolean {
+  const rect = document.body.getBoundingClientRect()
+  return rect.width - 1 < WIDTH
+}
+
+function resizeHandler() {
+  if (!document.hidden) {
+    const mobile = isMobile()
+    appStore.ToggleDevice(mobile ? DeviceType.Mobile : DeviceType.Desktop)
+    if (mobile) {
+      appStore.CloseSideBar(true)
+    }
+  }
+}
+
+// 旧 ResizeMixin @Watch('$route')：移动端且侧栏展开时收起
+function onRouteChange() {
+  if (device.value === DeviceType.Mobile && sidebar.value.opened) {
+    appStore.CloseSideBar(false)
+  }
+}
+
+// 旧 @Watch('$route', { immediate: true })：移动端且侧栏展开时收起
+watch(
+  () => appStore.device,
+  () => onRouteChange(),
+  { immediate: true }
+)
+
+onMounted(() => {
+  window.addEventListener('resize', resizeHandler)
+  const mobile = isMobile()
+  if (mobile) {
+    appStore.ToggleDevice(DeviceType.Mobile)
+    appStore.CloseSideBar(true)
   }
 })
-export default class extends mixins(ResizeMixin) {
-  get classObj() {
-    return {
-      hideSidebar: !this.sidebar.opened,
-      openSidebar: this.sidebar.opened,
-      withoutAnimation: this.sidebar.withoutAnimation,
-      mobile: this.device === DeviceType.Mobile
-    };
-  }
 
-  private handleClickOutside() {
-    AppModule.CloseSideBar(false);
-  }
+onBeforeUnmount(() => {
+  window.removeEventListener('resize', resizeHandler)
+})
+
+function handleClickOutside() {
+  appStore.CloseSideBar(false)
 }
 </script>
 
@@ -87,16 +124,6 @@ export default class extends mixins(ResizeMixin) {
   z-index: 1001;
   overflow: hidden;
 }
-
-// .hideSidebar {
-//   .main-container {
-//     margin-left: 54px;
-//   }
-
-//   .sidebar-container {
-//     width: 54px !important;
-//   }
-// }
 
 /* for mobile response 适配移动端 */
 .mobile {

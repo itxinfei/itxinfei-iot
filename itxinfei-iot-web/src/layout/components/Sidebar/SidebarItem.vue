@@ -1,45 +1,32 @@
 <template>
   <div
     v-if="!item.meta || !item.meta.hidden"
-    :class="['menu-wrapper', isCollapse ? 'simple-mode' : 'full-mode', {'first-level': isFirstLevel}]"
+    :class="['menu-wrapper', isCollapse ? 'simple-mode' : 'full-mode', { 'first-level': isFirstLevel }]"
   >
     <template v-if="theOnlyOneChild && !theOnlyOneChild.children">
-      <sidebar-item-link
+      <SidebarItemLink
         v-if="theOnlyOneChild.meta"
         :to="resolvePath(theOnlyOneChild.path)"
       >
         <el-menu-item
           :index="resolvePath(theOnlyOneChild.path)"
-          :class="{'submenu-title-noDropdown': isFirstLevel}"
+          :class="{ 'submenu-title-noDropdown': isFirstLevel }"
         >
-          <svg-icon
+          <SvgIcon
             v-if="theOnlyOneChild.meta.icon"
-            :name="theOnlyOneChild.meta.icon"
+            :name="theOnlyOneChild.meta.icon as string"
           />
-          <span
-            v-if="theOnlyOneChild.meta.title"
-            slot="title"
-          >{{ theOnlyOneChild.meta.title }}</span>
+          <span v-if="theOnlyOneChild.meta.title">{{ theOnlyOneChild.meta.title }}</span>
         </el-menu-item>
-      </sidebar-item-link>
+      </SidebarItemLink>
     </template>
-    <el-submenu
-      v-else
-      :index="resolvePath(item.path)"
-      popper-append-to-body
-    >
-      <template slot="title">
-        <svg-icon
-          v-if="item.meta && item.meta.icon"
-          :name="item.meta.icon"
-        />
-        <span
-          v-if="item.meta && item.meta.title"
-          slot="title"
-        >{{ item.meta.title }}</span>
+    <el-submenu v-else :index="resolvePath(item.path)" popper-append-to-body>
+      <template #title>
+        <SvgIcon v-if="item.meta && item.meta.icon" :name="item.meta.icon as string" />
+        <span v-if="item.meta && item.meta.title">{{ item.meta.title }}</span>
       </template>
       <template v-if="item.children">
-        <sidebar-item
+        <SidebarItem
           v-for="child in item.children"
           :key="child.path"
           :item="child"
@@ -53,66 +40,74 @@
   </div>
 </template>
 
-<script lang="ts">
-import path from 'path'
-import { Component, Prop, Vue } from 'vue-property-decorator'
-import { Route, RouteConfig } from 'vue-router'
+<script setup lang="ts">
+/**
+ * SidebarItem（Vue 3 script setup）
+ * node path.resolve 浏览器不可用 → 手写路径拼接（与旧 vue-router 的 base 拼接一致）
+ */
+import { computed } from 'vue'
+import type { RouteRecordRaw } from 'vue-router'
 import { isExternal } from '@/utils/validate'
 import SidebarItemLink from './SidebarItemLink.vue'
+import { SvgIcon } from '@/icons'
 
-@Component({
-  // Set 'name' here to prevent uglifyjs from causing recursive component not work
-  // See https://medium.com/haiiro-io/element-component-name-with-vue-class-component-f3b435656561 for detail
-  name: 'SidebarItem',
-  components: {
-    SidebarItemLink
+const props = withDefaults(
+  defineProps<{
+    item: RouteRecordRaw
+    isCollapse?: boolean
+    isFirstLevel?: boolean
+    basePath?: string
+  }>(),
+  {
+    isCollapse: false,
+    isFirstLevel: true,
+    basePath: ''
   }
+)
+
+const showingChildNumber = computed(() => {
+  if (props.item.children) {
+    const showingChildren = props.item.children.filter((child) => {
+      if (child.meta && child.meta.hidden) {
+        return false
+      }
+      return true
+    })
+    return showingChildren.length
+  }
+  return 0
 })
-export default class extends Vue {
-  @Prop({ required: true }) private item!: RouteConfig
-  @Prop({ default: false }) private isCollapse!: boolean
-  @Prop({ default: true }) private isFirstLevel!: boolean
-  @Prop({ default: '' }) private basePath!: string
 
-  get showingChildNumber() {
-    if (this.item.children) {
-      const showingChildren = this.item.children.filter((item) => {
-        if (item.meta && item.meta.hidden) {
-          return false
-        } else {
-          return true
-        }
-      })
-      return showingChildren.length
-    }
-    return 0
+const theOnlyOneChild = computed(() => {
+  if (showingChildNumber.value > 1) {
+    return null
   }
-
-  get theOnlyOneChild() {
-    if (this.showingChildNumber > 1) {
-      return null
-    }
-    if (this.item.children) {
-      for (let child of this.item.children) {
-        if (!child.meta || !child.meta.hidden) {
-          return child
-        }
+  if (props.item.children) {
+    for (const child of props.item.children) {
+      if (!child.meta || !child.meta.hidden) {
+        return child
       }
     }
-    // If there is no children, return itself with path removed,
-    // because this.basePath already conatins item's path information
-    return { ...this.item, path: '' }
   }
+  // If there is no children, return itself with path removed,
+  // because this.basePath already contains item's path information
+  return { ...props.item, path: '' }
+})
 
-  private resolvePath(routePath: string) {
-    if (isExternal(routePath)) {
-      return routePath
-    }
-    if (isExternal(this.basePath)) {
-      return this.basePath
-    }
-    return path.resolve(this.basePath, routePath)
+function resolvePath(routePath: string): string {
+  if (isExternal(routePath)) {
+    return routePath
   }
+  if (isExternal(props.basePath || '')) {
+    return props.basePath as string
+  }
+  // 等价于旧代码 path.resolve(basePath, routePath)（同目录拼接语义）
+  const base = (props.basePath || '').replace(/\/+$/, '')
+  const seg = (routePath || '').replace(/^\/+|\/+$/g, '')
+  if (!base) {
+    return '/' + seg
+  }
+  return base + '/' + seg
 }
 </script>
 
@@ -122,7 +117,7 @@ export default class extends Vue {
 }
 
 .full-mode {
-  .nest-menu .el-submenu>.el-submenu__title,
+  .nest-menu .el-submenu > .el-submenu__title,
   .el-submenu .el-menu-item {
     min-width: $sideBarWidth !important;
     background-color: $subMenuBg !important;
@@ -147,14 +142,14 @@ export default class extends Vue {
     .el-submenu {
       overflow: hidden;
 
-      &>.el-submenu__title {
+      & > .el-submenu__title {
         padding: 0px !important;
 
         .el-submenu__icon-arrow {
           display: none;
         }
 
-        &>span {
+        & > span {
           visibility: hidden;
         }
       }

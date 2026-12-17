@@ -1,105 +1,71 @@
-import { VuexModule, Module, Action, Mutation, getModule } from 'vuex-module-decorators'
+/**
+ * 用户 store（Pinia，setup 风格）
+ * 迁移映射：vuex-module-decorators 的 @Module/@Action/@Mutation → defineStore；
+ * Login/ResetToken/GetUserInfo/LogOut 行为保持一致（localStorage adminId 写入保留）。
+ */
+import { defineStore } from 'pinia'
+import { ref } from 'vue'
 import { login, logout, getUserInfo } from '@/api/users'
 import { getToken, setToken, removeToken } from '@/utils/cookies'
-import store from '@/store'
 
-export interface IUserState {
-  token: string
-  name: string
-  avatar: string
-  introduction: string
-  roles: string[]
-}
+export const useUserStore = defineStore('user', () => {
+  const token = ref(getToken() || '')
+  const name = ref('')
+  const avatar = ref('')
+  const introduction = ref('')
+  const roles = ref<string[]>([])
 
-@Module({ dynamic: true, store, name: 'user' })
-class User extends VuexModule implements IUserState {
-  public token = getToken() || ''
-  public name = ''
-  public avatar = ''
-  public introduction = ''
-  public roles: string[] = []
-
-  @Mutation
-  private SET_TOKEN(token: string) {
-    this.token = token
-  }
-
-  @Mutation
-  private SET_NAME(name: string) {
-    this.name = name
-  }
-
-  @Mutation
-  private SET_AVATAR(avatar: string) {
-    this.avatar = avatar
-  }
-
-  @Mutation
-  private SET_INTRODUCTION(introduction: string) {
-    this.introduction = introduction
-  }
-
-  @Mutation
-  private SET_ROLES(roles: string[]) {
-    this.roles = roles
-  }
-
-  @Action
-  public async Login(userInfo: { username: string, password: string }) {
+  // 登录：成功返回 { success: true }，与旧 UserModule.Login 的调用方约定一致
+  async function Login(userInfo: { username: string, password: string }) {
     let { username, password } = userInfo
     username = username.trim()
     const data: any = await login({
       loginName: username,
-      password: password,
+      password: password
     })
     if (data.token) {
-      localStorage.setItem('adminId',data.adminId);
+      localStorage.setItem('adminId', data.adminId)
       setToken(data.token)
-      this.SET_TOKEN(data.token)
-      return  { success: true}
-    } else {
-      return { success: false}
+      token.value = data.token
+      return { success: true }
     }
+    return { success: false }
   }
 
-  @Action
-  public ResetToken() {
+  function ResetToken() {
     removeToken()
-    this.SET_TOKEN('')
-    this.SET_ROLES([])
+    token.value = ''
+    roles.value = []
   }
 
-  @Action
-  public async GetUserInfo() {
-    // return;
-    if (this.token === '') {
+  async function GetUserInfo() {
+    if (token.value === '') {
       throw Error('GetUserInfo: token is undefined!')
     }
-    const { data } = await getUserInfo({ /* Your params here */ })
+    const { data } = await getUserInfo({})
     if (!data) {
       throw Error('Verification failed, please Login again.')
     }
-    const { roles, name, avatar, introduction } = data.user
+    const { roles: r, name: n, avatar: a, introduction: i } = data.user
     // roles must be a non-empty array
-    if (!roles || roles.length <= 0) {
+    if (!r || r.length <= 0) {
       throw Error('GetUserInfo: roles must be a non-null array!')
     }
-    this.SET_ROLES(roles)
-    this.SET_NAME(name)
-    this.SET_AVATAR(avatar)
-    this.SET_INTRODUCTION(introduction)
+    roles.value = r
+    name.value = n
+    avatar.value = a
+    introduction.value = i
   }
 
-  @Action
-  public async LogOut() {
-    if (this.token === '') {
+  async function LogOut() {
+    if (token.value === '') {
       throw Error('LogOut: token is undefined!')
     }
-    // await logout()
+    // await logout() // 旧实现里调用被注释，保持
     removeToken()
-    this.SET_TOKEN('')
-    this.SET_ROLES([])
+    token.value = ''
+    roles.value = []
   }
-}
 
-export const UserModule = getModule(User)
+  return { token, name, avatar, introduction, roles, Login, ResetToken, GetUserInfo, LogOut }
+})

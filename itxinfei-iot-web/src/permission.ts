@@ -1,42 +1,32 @@
-import router from './router'
+/**
+ * 路由守卫（Vue 3）
+ * Message: element-ui → ElMessage（element-plus）
+ * UserModule.token → Pinia store 的 token
+ */
+import type { Route } from 'vue-router'
+import router from '@/router'
 import NProgress from 'nprogress'
 import 'nprogress/nprogress.css'
-import { Message } from 'element-ui'
-import { Route } from 'vue-router'
-import { UserModule } from '@/store/modules/user'
+import { ElMessage } from 'element-plus'
+import { useUserStore } from '@/store/modules/user'
 
 NProgress.configure({ showSpinner: false })
 
 const whiteList = ['/login']
 
-router.beforeEach(async (to: Route, _: Route, next: any) => {
+router.beforeEach((to: Route, _from: Route, next) => {
   // Start progress bar
   NProgress.start()
 
+  const userStore = useUserStore()
+
   // Determine whether the user has logged in
-  if (UserModule.token) {
+  if (userStore.token) {
     if (to.path === '/login') {
       // If is logged in, redirect to the home page
       next({ path: '/' })
       NProgress.done()
     } else {
-      // Check whether the user has obtained his permission roles
-      // if (UserModule.roles.length === 0) {
-      //   try {
-      //     // Get user info, including roles
-      //     await UserModule.GetUserInfo()
-      //     // Set the replace: true, so the navigation will not leave a history record
-      //     next({ ...to, replace: true })
-      //   } catch (err) {
-      //     // Remove token and redirect to login page
-      //     UserModule.ResetToken()
-      //     Message.error(err || 'Has Error')
-      //     next(`/login?redirect=${to.path}`)
-      //     NProgress.done()
-      //   }
-      // } else {
-      //   next()
-      // }
       next()
     }
   } else {
@@ -57,5 +47,5 @@ router.afterEach((to: Route) => {
   NProgress.done()
 
   // set page title
-  document.title = to.meta.title
+  document.title = (to.meta.title as string) || '心飞物控'
 })

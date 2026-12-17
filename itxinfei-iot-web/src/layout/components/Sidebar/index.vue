@@ -9,7 +9,7 @@
       :collapse-transition="false"
       mode="horizontal"
     >
-      <sidebar-item
+      <SidebarItem
         v-for="route in routes"
         :key="route.path"
         :item="route"
@@ -20,35 +20,24 @@
   </el-scrollbar>
 </template>
 
-<script lang="ts">
-import { Component, Prop, Vue } from 'vue-property-decorator'
-import { AppModule } from '@/store/modules/app'
+<script setup lang="ts">
+/**
+ * SideBar（Vue 3 script setup）
+ * this.$router.options.routes → router.getRoutes()（含根路径记录）
+ * scss :export 变量 → src/styles/variables.ts 常量
+ */
+import { computed } from 'vue'
+import { useRouter } from 'vue-router'
+import { useAppStore } from '@/store/modules/app'
 import SidebarItem from './SidebarItem.vue'
-import variables from '@/styles/_variables.scss'
+import { variables } from '@/styles/variables'
 
-@Component({
-  name: 'SideBar',
-  components: {
-    SidebarItem
-  }
-})
-export default class extends Vue {
-  get sidebar() {
-    return AppModule.sidebar
-  }
+const appStore = useAppStore()
+const router = useRouter()
 
-  get routes() {
-    return (this.$router as any).options.routes
-  }
-
-  get variables() {
-    return variables
-  }
-
-  get isCollapse() {
-    return !this.sidebar.opened
-  }
-}
+const sidebar = computed(() => appStore.sidebar)
+const routes = computed(() => router.getRoutes())
+const isCollapse = computed(() => !sidebar.value.opened)
 </script>
 
 <style lang="scss">
@@ -63,7 +52,7 @@ export default class extends Vue {
   }
 
   .el-scrollbar__view {
-    height: 100%
+    height: 100%;
   }
 
   .el-scrollbar__bar {
@@ -80,7 +69,7 @@ export default class extends Vue {
 
 <style lang="scss" scoped>
 .el-scrollbar {
-  height: 100%
+  height: 100%;
 }
 
 .el-menu {
