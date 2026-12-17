@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/brand/banner.png" alt="心飞物控 · ITXINFEI IOT" width="100%"/></p>
+
 <div align="center">
 
 > 官网：<https://itxinfei-iot.pages.dev/> ｜ 仓库：<https://gitee.com/itxinfei/itxinfei-iot> · <https://github.com/itxinfei/itxinfei-iot>
@@ -15,7 +17,27 @@
 <img alt="部署环境" src="https://img.shields.io/badge/部署-Docker%20+%20Nginx-lightgrey">
 <a href="https://gitee.com/itxinfei/itxinfei-iot/stargazers"><img alt="star" src="https://gitee.com/itxinfei/itxinfei-iot/badge/star.svg?theme=gvp"></a>
 </div>
+
+<p align="center"><b>简体中文</b> · <a href="README.en.md">English</a></p>
+
+<p align="center"><sub>演示站为静态 mock 数据，不对接真实设备；入口访问码 <code>itxinfei</code>（Cloudflare 与 GitHub Pages 一致），运营后台 / 巡检端 / 监控大屏三端演示账号均为 <code>admin / 123456</code> 已预填，登录页直接点「登录」即可。完整后端需按「启动命令」本地部署。GitHub Pages 为备用镜像。</sub></p>
 </div>
+
+<p align="center">
+  <b>GitHub Pages</b>　
+  <a href="https://itxinfei.github.io/itxinfei-iot/"><b>🌐 官网</b></a> ·
+  <a href="https://itxinfei.github.io/itxinfei-iot/demo/admin/"><b>🖥 运营后台演示</b></a> ·
+  <a href="https://itxinfei.github.io/itxinfei-iot/demo/mobile/"><b>📱 巡检端演示</b></a> ·
+  <a href="https://itxinfei.github.io/itxinfei-iot/demo/screen/"><b>📊 监控大屏演示</b></a>
+</p>
+
+<p align="center">
+  <b>Cloudflare</b>　
+  <a href="https://itxinfei-iot.pages.dev/"><b>🌐 官网</b></a> ·
+  <a href="https://itxinfei-iot.pages.dev/demo/admin/"><b>🖥 运营后台演示</b></a> ·
+  <a href="https://itxinfei-iot.pages.dev/demo/mobile/"><b>📱 巡检端演示</b></a> ·
+  <a href="https://itxinfei-iot.pages.dev/demo/screen/"><b>📊 监控大屏演示</b></a>
+</p>
 
 ---
 
