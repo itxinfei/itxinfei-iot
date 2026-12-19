@@ -17,7 +17,7 @@ import org.springframework.dao.DuplicateKeyException;
 import org.springframework.web.bind.annotation.*;
 
 /**
- * @author Administrator
+ * @author itxinfei
  */
 @RestController
 @RequestMapping("/quota")

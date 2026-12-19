@@ -13,7 +13,7 @@
     <artifactId>itxinfei-iot</artifactId>
     <version>0.0.1-SNAPSHOT</version>
     <name>itxinfei-iot-parent</name>
-    <description>Demo project for Spring Boot</description>
+    <description>心飞物联网设备监控中台</description>
     <packaging>pom</packaging>
 
     <modules>
