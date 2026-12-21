@@ -11,7 +11,7 @@
 
     <groupId>com.itxinfei.iot</groupId>
     <artifactId>itxinfei-iot</artifactId>
-    <version>0.0.1-SNAPSHOT</version>
+    <version>0.0.1</version>
     <name>itxinfei-iot-parent</name>
     <description>心飞物联网设备监控中台</description>
     <packaging>pom</packaging>
