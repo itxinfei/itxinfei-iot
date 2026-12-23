@@ -24,7 +24,7 @@
 .el-dialog__header {
   text-align: left;
   font-size: 16px;
-  font-family: PingFangSC, PingFangSC-Semibold;
+  font-family: 'Noto Sans SC', PingFangSC, PingFangSC-Semibold;
   font-weight: 600;
   text-align: left;
 }

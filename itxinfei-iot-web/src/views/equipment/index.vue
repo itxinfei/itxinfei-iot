@@ -204,7 +204,7 @@ onMounted(() => {
             min-width: 60px;
             line-height: 23px;
             font-size: 12px;
-            font-family: PingFangSC, PingFangSC-Regular;
+            font-family: 'Noto Sans SC', PingFangSC, PingFangSC-Regular;
             font-weight: 400;
             text-align: left;
             color: #afb6ca;
