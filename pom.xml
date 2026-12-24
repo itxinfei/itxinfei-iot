@@ -25,6 +25,7 @@
         <java.version>25</java.version>
         <maven.compiler.release>25</maven.compiler.release>
         <spring-cloud.version>2025.1.5</spring-cloud.version>
+        <spring-cloud-alibaba-dependencies.version>2025.1.0.0</spring-cloud-alibaba-dependencies.version>
         <mybatis-plus.version>3.5.18.1</mybatis-plus.version>
         <jjwt.version>0.13.0</jjwt.version>
         <skipTests>true</skipTests>
@@ -67,6 +68,13 @@
                 <groupId>org.springframework.cloud</groupId>
                 <artifactId>spring-cloud-dependencies</artifactId>
                 <version>${spring-cloud.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>com.alibaba.cloud</groupId>
+                <artifactId>spring-cloud-alibaba-dependencies</artifactId>
+                <version>${spring-cloud-alibaba-dependencies.version}</version>
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
