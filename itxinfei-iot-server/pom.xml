@@ -65,7 +65,7 @@
         <dependency>
             <groupId>org.elasticsearch.client</groupId>
             <artifactId>elasticsearch-rest-client</artifactId>
-            <version>7.7.1</version>
+            <version>9.6.0</version>
         </dependency>
         <!--es相关依赖结束-->
         <dependency>
