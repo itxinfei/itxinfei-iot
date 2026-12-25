@@ -9,10 +9,10 @@
 
 <p align="center">
   <b>GitHub Pages</b>　
-  <a href="https://itxinfei.github.io/itxinfei-iot/"><b>🌐 官网</b></a> ·
-  <a href="https://itxinfei.github.io/itxinfei-iot/demo/admin/"><b>🖥️ 运营后台</b></a> ·
-  <a href="https://itxinfei.github.io/itxinfei-iot/demo/mobile/"><b>📱 移动巡检</b></a> ·
-  <a href="https://itxinfei.github.io/itxinfei-iot/demo/screen/"><b>📺 监控大屏</b></a>
+  <a href="https://itxinfei-iot.pages.dev/"><b>🌐 官网</b></a> ·
+  <a href="https://itxinfei-iot.pages.dev/demo/admin/"><b>🖥️ 运营后台</b></a> ·
+  <a href="https://itxinfei-iot.pages.dev/demo/mobile/"><b>📱 移动巡检</b></a> ·
+  <a href="https://itxinfei-iot.pages.dev/demo/screen/"><b>📺 监控大屏</b></a>
 </p>
 
 <p align="center">
@@ -112,9 +112,9 @@
 
 在线静态演示（访问码 `itxinfei`，`admin / 123456`）：
 
-- [运营后台（GitHub Pages）](https://itxinfei.github.io/itxinfei-iot/demo/admin/) · [Cloudflare 镜像](https://itxinfei-iot.pages.dev/demo/admin/)
-- [移动巡检（GitHub Pages）](https://itxinfei.github.io/itxinfei-iot/demo/mobile/) · [Cloudflare 镜像](https://itxinfei-iot.pages.dev/demo/mobile/)
-- [监控大屏（GitHub Pages）](https://itxinfei.github.io/itxinfei-iot/demo/screen/) · [Cloudflare 镜像](https://itxinfei-iot.pages.dev/demo/screen/)
+- [运营后台（GitHub Pages）](https://itxinfei-iot.pages.dev/demo/admin/) · [Cloudflare 镜像](https://itxinfei-iot.pages.dev/demo/admin/)
+- [移动巡检（GitHub Pages）](https://itxinfei-iot.pages.dev/demo/mobile/) · [Cloudflare 镜像](https://itxinfei-iot.pages.dev/demo/mobile/)
+- [监控大屏（GitHub Pages）](https://itxinfei-iot.pages.dev/demo/screen/) · [Cloudflare 镜像](https://itxinfei-iot.pages.dev/demo/screen/)
 
 > 在线演示为静态 mock，不连接真实设备与后端；完整界面与数据请本地启动后查看。
 
@@ -187,11 +187,11 @@ npm run dev
 
 ### 4. 访问在线演示（无需本地环境）
 
-打开 [GitHub Pages 演示站](https://itxinfei.github.io/itxinfei-iot/) 或 [Cloudflare 镜像](https://itxinfei-iot.pages.dev/)，输入访问码 `itxinfei`，使用 `admin / 123456` 查看运营后台、移动巡检与监控大屏的静态演示；在线页面不连接真实设备与后端。
+打开 [GitHub Pages 演示站](https://itxinfei-iot.pages.dev/) 或 [Cloudflare 镜像](https://itxinfei-iot.pages.dev/)，输入访问码 `itxinfei`，使用 `admin / 123456` 查看运营后台、移动巡检与监控大屏的静态演示；在线页面不连接真实设备与后端。
 
 ## 文档与资源
 
-- [项目官网（GitHub Pages）](https://itxinfei.github.io/itxinfei-iot/) · [Cloudflare 镜像](https://itxinfei-iot.pages.dev/)
+- [项目官网（GitHub Pages）](https://itxinfei-iot.pages.dev/) · [Cloudflare 镜像](https://itxinfei-iot.pages.dev/)
 - [docs/demo/](docs/demo/)：admin / mobile / screen 三端静态演示站源码。
 - [docs/screenshots/](docs/screenshots/)：界面截图；[docs/paid/](docs/paid/)：商业交付说明。
 - [README.en.md](README.en.md)：English README；[CHANGELOG.md](CHANGELOG.md)：版本变更。
