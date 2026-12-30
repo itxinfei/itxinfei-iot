@@ -197,6 +197,14 @@ npm run dev
 - [README.en.md](README.en.md)：English README；[CHANGELOG.md](CHANGELOG.md)：版本变更。
 - 仓库：[Gitee](https://gitee.com/itxinfei/itxinfei-iot) · [GitHub](https://github.com/itxinfei/itxinfei-iot) · [Releases](https://gitee.com/itxinfei/itxinfei-iot/releases)。
 
+## 上游来源与归属
+
+本项目并非从零原创，包含源自以下公开项目的代码或设计元素（上游名称依据本地提交记录、包结构与代码特征核对）：
+
+- **亿可控**：二次开发。该部分原始著作权归原作者所有，许可以其上游发布时附带的许可证为准（原始许可尚待核实，需人工确认后方可再许可）。
+
+本仓 LICENSE 仅覆盖我方改写与新增的部分，不构成对上游代码的再许可。如需将上游部分用于闭源商用，请自行联系原作者取得授权；来源说明另见根目录 NOTICE。
+
 ## 边界与限制
 
 - **教学 / 演示型骨架**：本仓提供 IoT 监控中台的基础结构与界面，设备协议解析、告警规则引擎、设备影子、OTA 等能力需按实际硬件与业务补齐，不承诺开箱即用于工业生产。
