@@ -135,7 +135,7 @@ itxinfei-iot/
 │   ├── paid/                       商业交付说明
 │   └── brand/banner.png            项目 Banner
 ├── db-2020-09-09.sql               2020 年旧建库脚本（5 表、无种子数据）
-└── wechat-qr.jpg                   公众号二维码
+└── wechat-qr.jpg                   个人主页二维码
 ```
 
 - **请求链路**：浏览器访问前端 dev 服务器（9092），`/api` 请求经 Vite 代理转发到后端 9093；生产环境由 Nginx 等反向代理统一入口。
@@ -220,7 +220,7 @@ npm run dev
 - 微信公众号「心飞为你飞」，扫码关注：
 
 <p align="center">
-  <img src="wechat-qr.jpg" alt="心飞为你飞 公众号二维码" width="160">
+  <img src="wechat-qr.jpg" alt="心飞为你飞 个人主页二维码" width="160">
 </p>
 
 ## 常见问题（FAQ）
