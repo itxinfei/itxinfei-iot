@@ -5,6 +5,7 @@ import com.itxinfei.iot.dto.*;
 import com.itxinfei.iot.entity.BoardEntity;
 import com.itxinfei.iot.es.ESRepository;
 import com.itxinfei.iot.influx.InfluxRepository;
+import com.itxinfei.iot.util.InfluxQlSafe;
 import com.itxinfei.iot.service.BoardService;
 import com.itxinfei.iot.service.ReportService;
 import com.itxinfei.iot.vo.BoardQuotaData;
@@ -64,7 +65,7 @@ public class ReportServiceImpl implements ReportService {
     public List<TrendPoint> getAlarmTrend(String start, String end, int type) {
 
         StringBuilder ql=new StringBuilder("select count(value) as pointValue from quota where alarm='1' ");
-        ql.append("and time>='"+ start +"' and time<='"+ end+"' ");
+        ql.append("and time>='"+ InfluxQlSafe.time(start) +"' and time<='"+ InfluxQlSafe.time(end) +"' ");
 
         if(type==1){
             ql.append("group by time(1m)");
@@ -86,7 +87,7 @@ public class ReportServiceImpl implements ReportService {
 
         StringBuilder ql=new StringBuilder("select top(heapValue,deviceId,quotaId,quotaName,10 )  as heapValue ");
         ql.append("from (select count(value) as heapValue from quota where alarm='1' ");
-        ql.append("and time>='"+ startTime +"' and time<='"+ endTime +"' ");
+        ql.append("and time>='"+ InfluxQlSafe.time(startTime) +"' and time<='"+ InfluxQlSafe.time(endTime) +"' ");
         ql.append("group by deviceId,quotaId,quotaName  ) order by desc");
 
         List<HeapPoint> heapPointList = influxRepository.query(ql.toString(), HeapPoint.class);
@@ -97,7 +98,7 @@ public class ReportServiceImpl implements ReportService {
     @Override
     public Pager<String> getDeviceByQuota(Long page, Long pageSize, String quotaId) {
 
-        String fromQl=" from ( select deviceId,value from quota where quotaId='"+ quotaId+"' group by deviceId,quotaId  ) ";
+        String fromQl=" from ( select deviceId,value from quota where quotaId='"+ InfluxQlSafe.literal(quotaId) +"' group by deviceId,quotaId  ) ";
 
         String listQl="select distinct(deviceId ) as deviceId "+fromQl+" limit "+pageSize  +" offset "+(page-1)*pageSize;
 
@@ -129,9 +130,9 @@ public class ReportServiceImpl implements ReportService {
     public List<TrendPoint2> getQuotaTrend(String startTime, String endTime, String quotaId, String deviceId, int type) {
 
         StringBuilder ql=new StringBuilder("select first(value) as pointValue from quota ");
-        ql.append("where time>='"+ startTime+"' and time<='"+ endTime +"' "  );
-        ql.append("and quotaId='"+quotaId +"' ");
-        ql.append("and deviceId='"+ deviceId +"' ");
+        ql.append("where time>='"+ InfluxQlSafe.time(startTime) +"' and time<='"+ InfluxQlSafe.time(endTime) +"' "  );
+        ql.append("and quotaId='"+ InfluxQlSafe.literal(quotaId) +"' ");
+        ql.append("and deviceId='"+ InfluxQlSafe.literal(deviceId) +"' ");
 
         if(type==1){ //1小时
             ql.append("group by time(1m)");

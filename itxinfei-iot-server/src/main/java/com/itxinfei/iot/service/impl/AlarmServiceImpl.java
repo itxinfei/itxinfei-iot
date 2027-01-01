@@ -9,6 +9,7 @@ import com.google.common.collect.Lists;
 import com.itxinfei.iot.dto.*;
 import com.itxinfei.iot.entity.AlarmEntity;
 import com.itxinfei.iot.influx.InfluxRepository;
+import com.itxinfei.iot.util.InfluxQlSafe;
 import com.itxinfei.iot.mapper.AlarmMapper;
 import com.itxinfei.iot.service.AlarmService;
 import com.itxinfei.iot.vo.Pager;
@@ -138,16 +139,16 @@ public class AlarmServiceImpl extends ServiceImpl<AlarmMapper, AlarmEntity> impl
 
         StringBuilder whereQl=new StringBuilder("where alarm='1' ");
         if(!Strings.isNullOrEmpty(start)){
-            whereQl.append("and time>='"+start +"' ");
+            whereQl.append("and time>='"+ InfluxQlSafe.time(start) +"' ");
         }
         if(!Strings.isNullOrEmpty(end)){
-            whereQl.append("and time<='"+end +"' ");
+            whereQl.append("and time<='"+ InfluxQlSafe.time(end) +"' ");
         }
         if(!Strings.isNullOrEmpty(alarmName)){
-            whereQl.append("and alarmName=~/"+ alarmName+"/ ");
+            whereQl.append("and alarmName=~/"+ InfluxQlSafe.regex(alarmName) +"/ ");
         }
         if(!Strings.isNullOrEmpty(deviceId)){
-            whereQl.append("and deviceId=~/^"+deviceId+"/ ");
+            whereQl.append("and deviceId=~/^"+ InfluxQlSafe.regex(deviceId) +"/ ");
         }
 
         //2.查询记录语句
