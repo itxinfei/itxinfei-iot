@@ -7,4 +7,9 @@ Copyright 2026 itxinfei（心飞为你飞）
 
 本项目包含源自 亿可控 的代码 / 设计元素。该部分原始著作权归原作者所有，许可以其上游发布时附带的许可证为准（原始许可尚待核实）；本仓 LICENSE 仅覆盖我方改写与新增部分，不构成对上游代码的再许可。
 
+第三方组件与素材：
+
+1. itxinfei-iot-web/src/icons/** 图标集源自 vue-svgicon / vue-element-admin 体系（MIT License，Copyright (c) 2017-present PanJiaChen），文件名与该体系一致，其原有许可不因本仓 LICENSE 而改变。
+2. itxinfei-iot-web/LICENSE（MIT License，Copyright (c) 2018 Chong Guo）为上游前端模板许可证重命名而来，该子目录前端源自同一模板体系，原始著作权归 Chong Guo。
+
 本 NOTICE 仅出于归属声明目的而提供，不替代、也不修改任何第三方的许可条款。
