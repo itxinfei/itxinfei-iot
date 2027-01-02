@@ -107,7 +107,6 @@
     "src/layout/index.vue|declaration-no-important|width: $sideBarWidth !important;": 2,
     "src/layout/index.vue|scale-unlimited/declaration-strict-value|background: #000;": 1,
     "src/layout/index.vue|scale-unlimited/declaration-strict-value|padding-top: 66px;": 1,
-    "src/views/404.vue|scale-unlimited/declaration-strict-value|<a style=\"color:#20a0ff\" href=\"https://wallstreetcn.com\" target=\"_blank\">wallstreetcn</a>": 1,
     "src/views/404.vue|scale-unlimited/declaration-strict-value|background: #1482f0;": 1,
     "src/views/404.vue|scale-unlimited/declaration-strict-value|border-radius: 100px;": 1,
     "src/views/404.vue|scale-unlimited/declaration-strict-value|color: #1482f0;": 1,
